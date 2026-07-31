@@ -41,7 +41,7 @@ export default function Problem() {
         </div>
         <FadeUp delay={0.25}>
           <p className="mt-14 text-center text-xl font-semibold">
-            That&rsquo;s why we built Pin!t.
+            That&rsquo;s why we built Pinit.
           </p>
         </FadeUp>
       </div>

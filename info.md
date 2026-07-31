@@ -1,7 +1,7 @@
-# Pin!t Website — Project Log
+# Pinit Website — Project Log
 
 ## Overview
-Landing page for **Pin!t**, a mobile app for saving and sharing favourite places. Built with Next.js 14, TypeScript, Tailwind CSS, and Framer Motion. Deployed at [pinit.website](https://pinit.website).
+Landing page for **Pinit**, a mobile app for saving and sharing favourite places. Built with Next.js 14, TypeScript, Tailwind CSS, and Framer Motion. Deployed at [pinit.website](https://pinit.website).
 
 ---
 
@@ -67,7 +67,7 @@ Landing page for **Pin!t**, a mobile app for saving and sharing favourite places
 | Section | Final Copy |
 |---|---|
 | Pill badge | "Now in testing · iOS & Android" |
-| Hero headline | "Pin!t is the home for every place you love." |
+| Hero headline | "Pinit is the home for every place you love." |
 | HowItWorks heading | "Save it. Share it." |
 | HowItWorks steps | "Save it" + "Share it" (two steps only) |
 | SocialProof | "Join our early pinners." |

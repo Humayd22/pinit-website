@@ -19,7 +19,7 @@ const config: Config = {
         hairline: "#DDE4EA",
       },
       fontFamily: {
-        sans: ["var(--font-urbanist)", "system-ui", "sans-serif"],
+        sans: ["var(--font-plus-jakarta-sans)", "system-ui", "sans-serif"],
       },
       boxShadow: {
         soft: "0 8px 30px rgba(144, 164, 174, 0.15)",

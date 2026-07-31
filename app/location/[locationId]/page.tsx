@@ -56,15 +56,15 @@ export async function generateMetadata({
 
   if (!result) {
     return {
-      title: 'Location Not Found | Pin!t',
+      title: 'Location Not Found | Pinit',
     };
   }
 
   const { location } = result;
-  const title = `${location.location_name}${location.city ? ` in ${location.city}` : ''} | Pin!t`;
+  const title = `${location.location_name}${location.city ? ` in ${location.city}` : ''} | Pinit`;
   const description = location.user_notes
     ? location.user_notes.slice(0, 160)
-    : `Check out ${location.location_name} on Pin!t`;
+    : `Check out ${location.location_name} on Pinit`;
 
   return {
     title,

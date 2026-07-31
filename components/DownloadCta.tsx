@@ -10,7 +10,7 @@ export default function DownloadCta() {
             Your next favourite spot is out there. Don&rsquo;t lose it.
           </h2>
           <p className="mx-auto mt-5 max-w-[30rem] text-lg leading-[1.7] text-white/70">
-            Get early access to Pin!t on iOS and Android — free, always.
+            Get early access to Pinit on iOS and Android — free, always.
           </p>
           <div className="mt-10 flex justify-center">
             <StoreButtons variant="light" />

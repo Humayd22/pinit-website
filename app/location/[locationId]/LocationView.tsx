@@ -101,7 +101,7 @@ export default function LocationView({ location, categoryName }: LocationViewPro
             <div className="w-full py-8 flex items-center justify-center">
               <Image
                 src="/icon.svg"
-                alt="Pin!t"
+                alt="Pinit"
                 width={60}
                 height={60}
                 className="opacity-30"
@@ -225,7 +225,7 @@ export default function LocationView({ location, categoryName }: LocationViewPro
             </a>
           )}
 
-          {/* Download Pin!t */}
+          {/* Download Pinit */}
           <a
             href={
               /Android/i.test(navigator.userAgent)
@@ -234,7 +234,7 @@ export default function LocationView({ location, categoryName }: LocationViewPro
             }
             className="block w-full text-center px-6 py-4 bg-white text-[#0E192B] border-2 border-[#0E192B] rounded-[14px] font-medium text-[17px] hover:bg-gray-50 transition-colors mt-3"
           >
-            Download Pin!t
+            Download Pinit
           </a>
         </div>
       </div>

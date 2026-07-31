@@ -5,7 +5,7 @@ export default function PhoneMockup() {
     <div className="mx-auto w-full max-w-[360px]">
       <Image
         src="/Mockup.png"
-        alt="The Pin!t app showing saved places organised by category"
+        alt="The Pinit app showing saved places organised by category"
         width={390}
         height={844}
         priority

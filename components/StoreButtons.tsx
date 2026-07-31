@@ -1,9 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import AndroidModal from "./AndroidModal";
-
 const APP_STORE_URL = "https://apps.apple.com/us/app/pin-t/id6772275587";
+const PLAY_STORE_URL = "https://play.google.com/store/apps/details?id=com.pinit.mobile";
 
 type StoreButtonsProps = {
   variant?: "ink" | "light";
@@ -26,8 +24,6 @@ function PlayIcon({ className }: { className?: string }) {
 }
 
 export default function StoreButtons({ variant = "ink" }: StoreButtonsProps) {
-  const [showAndroid, setShowAndroid] = useState(false);
-
   const buttonClasses =
     variant === "ink"
       ? "bg-ink text-white hover:bg-ink/90"
@@ -38,30 +34,26 @@ export default function StoreButtons({ variant = "ink" }: StoreButtonsProps) {
   const baseClasses = `flex items-center gap-3 rounded-btn px-5 py-3 shadow-soft transition-all duration-250 hover:-translate-y-0.5 hover:shadow-lift ${buttonClasses}`;
 
   return (
-    <>
-      <div className="flex flex-wrap items-center gap-3">
-        <a href={APP_STORE_URL} className={baseClasses}>
-          <AppleIcon className="h-6 w-6" />
-          <span className="text-left leading-tight">
-            <span className={`block text-[0.6875rem] font-medium ${subLabelClasses}`}>
-              Download on the
-            </span>
-            <span className="block text-base font-semibold">App Store</span>
+    <div className="flex flex-wrap items-center gap-3">
+      <a href={APP_STORE_URL} className={baseClasses}>
+        <AppleIcon className="h-6 w-6" />
+        <span className="text-left leading-tight">
+          <span className={`block text-[0.6875rem] font-medium ${subLabelClasses}`}>
+            Download on the
           </span>
-        </a>
+          <span className="block text-base font-semibold">App Store</span>
+        </span>
+      </a>
 
-        <button type="button" onClick={() => setShowAndroid(true)} className={baseClasses}>
-          <PlayIcon className="h-5 w-5" />
-          <span className="text-left leading-tight">
-            <span className={`block text-[0.6875rem] font-medium ${subLabelClasses}`}>
-              Sign up on
-            </span>
-            <span className="block text-base font-semibold">Google Play</span>
+      <a href={PLAY_STORE_URL} className={baseClasses}>
+        <PlayIcon className="h-5 w-5" />
+        <span className="text-left leading-tight">
+          <span className={`block text-[0.6875rem] font-medium ${subLabelClasses}`}>
+            Get it on
           </span>
-        </button>
-      </div>
-
-      {showAndroid && <AndroidModal onClose={() => setShowAndroid(false)} />}
-    </>
+          <span className="block text-base font-semibold">Google Play</span>
+        </span>
+      </a>
+    </div>
   );
 }
