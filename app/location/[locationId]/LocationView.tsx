@@ -32,31 +32,62 @@ interface LocationViewProps {
 
 export default function LocationView({ location, categoryName }: LocationViewProps) {
   const [isMobile, setIsMobile] = useState(false);
-  const [appOpened, setAppOpened] = useState(false);
+  const [showBanner, setShowBanner] = useState(false);
 
   useEffect(() => {
     // Detect mobile device
     const mobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
     setIsMobile(mobile);
 
-    if (mobile && !appOpened) {
-      // Try to open the app using iframe to avoid Chrome blocking download button
-      const appUrl = `pinit://location/${location.id}`;
-      const iframe = document.createElement('iframe');
-      iframe.style.display = 'none';
-      iframe.src = appUrl;
-      document.body.appendChild(iframe);
-      setTimeout(() => {
-        document.body.removeChild(iframe);
-      }, 1000);
-      setAppOpened(true);
+    // Show banner on mobile to encourage app opening
+    if (mobile) {
+      setShowBanner(true);
     }
-  }, [location.id, appOpened]);
+  }, []);
+
+  const handleOpenInApp = () => {
+    // Use universal link for better compatibility
+    window.location.href = `https://www.pinit.website/location/${location.id}`;
+  };
 
   const displayName = location.business_name || location.location_name;
 
   return (
     <div className="min-h-screen bg-white pb-40 overflow-y-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
+      {/* Smart Banner - Open in App */}
+      {showBanner && (
+        <div className="bg-[#0E192B] text-white px-4 py-3 flex items-center justify-between sticky top-0 z-50 shadow-md">
+          <div className="flex items-center gap-3 flex-1">
+            <div className="w-10 h-10 bg-white rounded-lg flex items-center justify-center flex-shrink-0">
+              <svg className="w-6 h-6 text-[#0E192B]" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 2L2 7v10c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V7l-10-5z" />
+              </svg>
+            </div>
+            <div className="flex-1 min-w-0">
+              <div className="text-sm font-semibold">Pinit</div>
+              <div className="text-xs opacity-80">View in app</div>
+            </div>
+          </div>
+          <div className="flex items-center gap-2">
+            <button
+              onClick={handleOpenInApp}
+              className="bg-white text-[#0E192B] px-4 py-1.5 rounded-full text-sm font-semibold hover:bg-gray-100 transition-colors"
+            >
+              Open
+            </button>
+            <button
+              onClick={() => setShowBanner(false)}
+              className="text-white/60 hover:text-white p-1"
+              aria-label="Close banner"
+            >
+              <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* Header */}
       <header className="bg-white border-b border-gray-100 overscroll-none">
         <div className="max-w-3xl mx-auto px-6 lg:px-8 py-5 flex items-center">
