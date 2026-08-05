@@ -39,15 +39,37 @@ export default function LocationView({ location, categoryName }: LocationViewPro
     const mobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
     setIsMobile(mobile);
 
-    // Show banner on mobile to encourage app opening
     if (mobile) {
-      setShowBanner(true);
+      // Try to open app automatically using multiple methods
+      const appSchemeUrl = `pinit://location/${location.id}`;
+      const universalLinkUrl = `https://www.pinit.website/location/${location.id}`;
+
+      // Method 1: Try custom URL scheme first (works on both iOS and Android)
+      window.location.href = appSchemeUrl;
+
+      // Method 2: Fallback to universal link after a short delay
+      const universalLinkTimeout = setTimeout(() => {
+        window.location.href = universalLinkUrl;
+      }, 500);
+
+      // Method 3: Show banner as final fallback after 2 seconds
+      const bannerTimeout = setTimeout(() => {
+        setShowBanner(true);
+      }, 2000);
+
+      return () => {
+        clearTimeout(universalLinkTimeout);
+        clearTimeout(bannerTimeout);
+      };
     }
-  }, []);
+  }, [location.id]);
 
   const handleOpenInApp = () => {
-    // Use universal link for better compatibility
-    window.location.href = `https://www.pinit.website/location/${location.id}`;
+    // Try custom scheme first, then universal link
+    window.location.href = `pinit://location/${location.id}`;
+    setTimeout(() => {
+      window.location.href = `https://www.pinit.website/location/${location.id}`;
+    }, 300);
   };
 
   const displayName = location.business_name || location.location_name;
