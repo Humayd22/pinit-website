@@ -24,26 +24,21 @@ interface Location {
   category_id: string | null;
 }
 
+// Shared pins are read through the get_shared_location database function
+// (the table itself is no longer readable by the public). It returns the pin
+// only while it's shared, never includes the owner's id, and leaves out notes,
+// photos and rating when the owner chose not to share them.
 async function getLocation(locationId: string): Promise<{ location: Location; categoryName: string | null } | null> {
-  const { data, error } = await supabase
-    .from('locations')
-    .select(`
-      *,
-      categories (
-        name
-      )
-    `)
-    .eq('id', locationId)
-    .eq('is_shared', true)
-    .single();
+  const { data, error } = await supabase.rpc('get_shared_location', { p_id: locationId });
 
   if (error || !data) {
     return null;
   }
 
+  const { category_name, ...location } = data as Location & { category_name: string | null };
   return {
-    location: data as Location,
-    categoryName: data.categories?.name || null
+    location: { ...location, place_type: location.place_type ?? null },
+    categoryName: category_name || null,
   };
 }
 
