@@ -1,10 +1,13 @@
 "use client";
 
 import { useEffect, useState, useRef } from "react";
+import { usePathname } from "next/navigation";
 
 export default function ScrollIndicator() {
   const [visible, setVisible] = useState(true);
   const timerRef = useRef<ReturnType<typeof setTimeout>>();
+  // Only the long home page needs a "scroll" hint
+  const isHome = usePathname() === "/";
 
   useEffect(() => {
     const isAtBottom = () =>
@@ -24,6 +27,8 @@ export default function ScrollIndicator() {
       clearTimeout(timerRef.current);
     };
   }, []);
+
+  if (!isHome) return null;
 
   return (
     <div
