@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
+import { canonicalLink, getAppRememberingLink, tryOpenApp } from '@/lib/appHandoff';
 
 interface Location {
   id: string;
@@ -38,38 +39,29 @@ export default function LocationView({ location, categoryName }: LocationViewPro
     // Detect mobile device
     const mobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
     setIsMobile(mobile);
+    if (!mobile) return;
 
-    if (mobile) {
-      // Try to open app automatically using multiple methods
-      const appSchemeUrl = `pinit://location/${location.id}`;
-      const universalLinkUrl = `https://www.pinit.website/location/${location.id}`;
-
-      // Method 1: Try custom URL scheme first (works on both iOS and Android)
-      window.location.href = appSchemeUrl;
-
-      // Method 2: Fallback to universal link after a short delay
-      const universalLinkTimeout = setTimeout(() => {
-        window.location.href = universalLinkUrl;
-      }, 500);
-
-      // Method 3: Show banner as final fallback after 2 seconds
-      const bannerTimeout = setTimeout(() => {
-        setShowBanner(true);
-      }, 2000);
-
-      return () => {
-        clearTimeout(universalLinkTimeout);
-        clearTimeout(bannerTimeout);
-      };
+    // Try once to open the app if it's installed. (We used to also reload this
+    // same page as a "universal link" fallback — but Safari never hands a page
+    // its own address to the app, so that just reloaded the page in a loop.)
+    const key = `pinit_open_tried_${location.id}`;
+    if (!sessionStorage.getItem(key)) {
+      sessionStorage.setItem(key, '1');
+      tryOpenApp(`pinit://location/${location.id}`);
     }
+
+    // If we're still here, the app probably isn't installed: show the banner
+    const bannerTimeout = setTimeout(() => setShowBanner(true), 1500);
+    return () => clearTimeout(bannerTimeout);
   }, [location.id]);
 
   const handleOpenInApp = () => {
-    // Try custom scheme first, then universal link
-    window.location.href = `pinit://location/${location.id}`;
-    setTimeout(() => {
-      window.location.href = `https://www.pinit.website/location/${location.id}`;
-    }, 300);
+    tryOpenApp(`pinit://location/${location.id}`);
+  };
+
+  // Get the app, and open this place in it after install (keeps ?src=&campaign=)
+  const handleGetApp = () => {
+    getAppRememberingLink(canonicalLink(`/location/${location.id}${window.location.search}`));
   };
 
   const displayName = location.business_name || location.location_name;
@@ -279,16 +271,13 @@ export default function LocationView({ location, categoryName }: LocationViewPro
           )}
 
           {/* Download Pinit */}
-          <a
-            href={
-              /Android/i.test(navigator.userAgent)
-                ? 'https://play.google.com/store/apps/details?id=com.pinit.mobile'
-                : 'https://apps.apple.com/us/app/pin-t/id6772275587'
-            }
+          <button
+            type="button"
+            onClick={handleGetApp}
             className="block w-full text-center px-6 py-4 bg-white text-[#0E192B] border-2 border-[#0E192B] rounded-[14px] font-medium text-[17px] hover:bg-gray-50 transition-colors mt-3"
           >
             Download Pinit
-          </a>
+          </button>
         </div>
       </div>
     </div>
