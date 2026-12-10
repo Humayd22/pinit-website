@@ -5,7 +5,9 @@
       {
         "appID": "86KP379TGQ.com.pinit.mobile",
         "paths": [
-          "/location/*"
+          "/location/*",
+          "/add",
+          "/add/*"
         ]
       }
     ]
