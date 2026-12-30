@@ -35,7 +35,23 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={`${plusJakartaSans.variable} ${fraunces.variable} ${urbanist.variable}`} style={{ colorScheme: "light" }}>
+    <html
+      lang="en"
+      className={`${plusJakartaSans.variable} ${fraunces.variable} ${urbanist.variable}`}
+      style={{ colorScheme: "light" }}
+      // The script below adds the `js` class before React loads, so React must not complain about it
+      suppressHydrationWarning
+    >
+      <head>
+        {/* Motion: enable the hidden start states only when JavaScript runs. If the page's
+            scripts haven't started within 4 s (blocked, failed), show everything. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "document.documentElement.classList.add('js');setTimeout(function(){if(!window.__pinitMotion)document.documentElement.classList.remove('js')},4000);",
+          }}
+        />
+      </head>
       <body>
         {children}
       </body>
