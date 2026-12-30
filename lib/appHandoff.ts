@@ -8,35 +8,53 @@
 //     before going to the App Store. On first launch the app checks for it
 //     (iOS asks the user once whether Pinit may paste).
 // No third-party service is involved and nothing is stored on our servers.
+// The URLs themselves are built in storeLinks.ts.
 
-export const APP_STORE_URL = 'https://apps.apple.com/us/app/pin-t/id6772275587';
-export const PLAY_STORE_URL = 'https://play.google.com/store/apps/details?id=com.pinit.mobile';
+import { APP_STORE_URL, PLAY_STORE_URL, getStoreLinks, platformFromUserAgent } from "./storeLinks";
 
-/** Must match REFERRER_PARAM in the app's deferredLinkService.ts */
-const REFERRER_PARAM = 'pinit_link';
+export { APP_STORE_URL, PLAY_STORE_URL };
 
-const isAndroid = () => /Android/i.test(navigator.userAgent);
-const isIos = () =>
-  /iPhone|iPad|iPod/i.test(navigator.userAgent) ||
-  // iPadOS reports itself as a Mac
-  (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const platform = () =>
+  platformFromUserAgent(navigator.userAgent, (navigator as Navigator & { maxTouchPoints?: number }).maxTouchPoints ?? 0);
 
 /** Always the canonical https://pinit.website/... form the app accepts */
 export const canonicalLink = (pathAndQuery: string) =>
-  `https://pinit.website${pathAndQuery.startsWith('/') ? '' : '/'}${pathAndQuery}`;
+  `https://pinit.website${pathAndQuery.startsWith("/") ? "" : "/"}${pathAndQuery}`;
 
 /** Play Store link that carries `link` through the install */
-export const playStoreUrlFor = (link: string) =>
-  `${PLAY_STORE_URL}&referrer=${encodeURIComponent(`${REFERRER_PARAM}=${encodeURIComponent(link)}`)}`;
+export const playStoreUrlFor = (link: string) => getStoreLinks({ pinitLink: link }).android;
 
-const copyLinkForApp = async (link: string) => {
+/** Last resort for older iOS Safari: select a hidden textarea and copy */
+const copyWithTextarea = (text: string) => {
   try {
-    // As a URL (what the app looks for) and as plain text
-    if (typeof ClipboardItem !== 'undefined' && navigator.clipboard?.write) {
+    const el = document.createElement("textarea");
+    el.value = text;
+    el.setAttribute("readonly", "");
+    el.style.position = "fixed";
+    el.style.top = "-1000px";
+    el.style.opacity = "0";
+    document.body.appendChild(el);
+    el.select();
+    el.setSelectionRange(0, text.length);
+    document.execCommand("copy");
+    document.body.removeChild(el);
+  } catch {
+    // Clipboard blocked: they'll still get the app, just not this place
+  }
+};
+
+/**
+ * Copy the link so the app can find it after install. Marked as a URL first
+ * (the app asks iOS "is there a URL on the clipboard?"), then plain text, then
+ * the old textarea trick. Never throws.
+ */
+export const copyLinkForApp = async (link: string) => {
+  try {
+    if (typeof ClipboardItem !== "undefined" && navigator.clipboard?.write) {
       await navigator.clipboard.write([
         new ClipboardItem({
-          'text/uri-list': new Blob([link], { type: 'text/uri-list' }),
-          'text/plain': new Blob([link], { type: 'text/plain' }),
+          "text/uri-list": new Blob([link], { type: "text/uri-list" }),
+          "text/plain": new Blob([link], { type: "text/plain" }),
         }),
       ]);
       return;
@@ -45,10 +63,14 @@ const copyLinkForApp = async (link: string) => {
     // Some browsers don't accept text/uri-list — fall back to plain text
   }
   try {
-    await navigator.clipboard?.writeText(link);
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(link);
+      return;
+    }
   } catch {
-    // Clipboard blocked: they'll still get the app, just not this place
+    // fall through
   }
+  copyWithTextarea(link);
 };
 
 /**
@@ -56,12 +78,14 @@ const copyLinkForApp = async (link: string) => {
  * Call it from a tap/click handler (browsers only allow clipboard writes then).
  */
 export const getAppRememberingLink = async (link: string) => {
-  if (isAndroid()) {
-    window.location.href = playStoreUrlFor(link);
+  const { ios, android } = getStoreLinks({ pinitLink: link });
+  const p = platform();
+  if (p === "android") {
+    window.location.href = android;
     return;
   }
-  if (isIos()) await copyLinkForApp(link);
-  window.location.href = APP_STORE_URL;
+  if (p === "ios") await copyLinkForApp(link);
+  window.location.href = ios;
 };
 
 /** Try to open the installed app via its URL scheme (pinit://...). */

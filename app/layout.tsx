@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
-import ScrollIndicator from "@/components/ScrollIndicator";
+import { fraunces, urbanist } from "./fonts";
+import { smartBanner } from "@/lib/smartBanner";
 
 const plusJakartaSans = Plus_Jakarta_Sans({
   subsets: ["latin"],
@@ -15,14 +16,24 @@ export const viewport = {
 };
 
 export const metadata: Metadata = {
-  title: "Pinit — Never lose a great spot again",
+  // Makes sharing-preview image URLs absolute (link pages, Phase 4)
+  metadataBase: new URL("https://pinit.website"),
+  // iOS Safari: "Open in Pinit / Get" banner on every page
+  ...smartBanner(),
+  title: "Pinit · Save & share places",
   description:
-    "Pinit is the home for every place you love — saved, organised by category, and ready the moment someone asks for a recommendation. Free on iOS and Android.",
+    "Pin the places you love and the ones you’re dying to try, and see where your friends have been. Free on iPhone and Android.",
   openGraph: {
-    title: "Pinit — Never lose a great spot again",
-    description:
-      "Save the places you love, organised by category. Free on iOS and Android.",
+    title: "Pinit · Save & share places",
+    description: "Be the friend with the good spots. Free on iPhone and Android.",
     type: "website",
+    siteName: "Pinit",
+    url: "/",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Pinit · Save & share places",
+    description: "Be the friend with the good spots. Free on iPhone and Android.",
   },
 };
 
@@ -32,9 +43,24 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={plusJakartaSans.variable} style={{ colorScheme: "light" }}>
+    <html
+      lang="en"
+      className={`${plusJakartaSans.variable} ${fraunces.variable} ${urbanist.variable}`}
+      style={{ colorScheme: "light" }}
+      // The script below adds the `js` class before React loads, so React must not complain about it
+      suppressHydrationWarning
+    >
+      <head>
+        {/* Motion: enable the hidden start states only when JavaScript runs. If the page's
+            scripts haven't started within 4 s (blocked, failed), show everything. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "document.documentElement.classList.add('js');setTimeout(function(){if(!window.__pinitMotion)document.documentElement.classList.remove('js')},4000);",
+          }}
+        />
+      </head>
       <body>
-        <ScrollIndicator />
         {children}
       </body>
     </html>

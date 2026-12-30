@@ -1,94 +1,86 @@
-import { Metadata } from 'next';
-import { notFound } from 'next/navigation';
-import { supabase } from '@/lib/supabase';
-import LocationView from './LocationView';
+import type { Metadata } from "next";
+import Image from "next/image";
+import { notFound } from "next/navigation";
+import LinkShell from "@/components/links/LinkShell";
+import { GetAppButton, OpenInApp } from "@/components/links/LinkActions";
+import GetPinit from "@/components/links/GetPinit";
+import { getSharedPlace } from "@/lib/sharedPlace";
+import { NOINDEX, initialOf, pageLink, schemeLink, tracking, type SearchParams } from "@/lib/linkPages";
+import { smartBanner } from "@/lib/smartBanner";
 
-interface Location {
-  id: string;
-  location_name: string;
-  business_name: string | null;
-  address: string | null;
-  city: string | null;
-  country: string | null;
-  user_notes: string | null;
-  google_maps_link: string | null;
-  photos: string[] | null;
-  is_shared: boolean;
-  user_rating: number | null;
-  google_rating: number | null;
-  google_review_count: number | null;
-  price_range: string | null;
-  meal_type: string[] | null;
-  noise_level: string | null;
-  place_type: string | null;
-  category_id: string | null;
-}
+// pinit.website/location/<id>: a place someone shared from the app.
+// Figma "Web / Mobile · Shared place /location/<id>" (873:32175).
+// With Pinit installed, phones open the app instead of this page.
 
-// Shared pins are read through the get_shared_location database function
-// (the table itself is no longer readable by the public). It returns the pin
-// only while it's shared, never includes the owner's id, and leaves out notes,
-// photos and rating when the owner chose not to share them.
-async function getLocation(locationId: string): Promise<{ location: Location; categoryName: string | null } | null> {
-  const { data, error } = await supabase.rpc('get_shared_location', { p_id: locationId });
+type Props = { params: { locationId: string }; searchParams: SearchParams };
 
-  if (error || !data) {
-    return null;
-  }
+const linkFor = ({ params, searchParams }: Props) => pageLink(`/location/${params.locationId}`, tracking(searchParams));
 
-  const { category_name, ...location } = data as Location & { category_name: string | null };
-  return {
-    location: { ...location, place_type: location.place_type ?? null },
-    categoryName: category_name || null,
-  };
-}
-
-export async function generateMetadata({
-  params,
-}: {
-  params: { locationId: string };
-}): Promise<Metadata> {
-  const result = await getLocation(params.locationId);
-
-  if (!result) {
-    return {
-      title: 'Location Not Found | Pinit',
-    };
-  }
-
-  const { location } = result;
-  const title = `${location.location_name}${location.city ? ` in ${location.city}` : ''} | Pinit`;
-  const description = location.user_notes
-    ? location.user_notes.slice(0, 160)
-    : `Check out ${location.location_name} on Pinit`;
-
+export async function generateMetadata(props: Props): Promise<Metadata> {
+  const place = await getSharedPlace(props.params.locationId);
+  if (!place) return { title: "Link not found | Pinit", robots: NOINDEX };
+  const title = `${place.name} · shared on Pinit`;
+  const description = place.sharer
+    ? `${place.sharer} thinks you’ll love ${place.name}. Save it to your Pinit map.`
+    : `Someone thinks you’ll love ${place.name}. Save it to your Pinit map.`;
   return {
     title,
     description,
-    openGraph: {
-      title,
-      description,
-      type: 'website',
-      images: location.photos?.[0] ? [location.photos[0]] : [],
-    },
-    twitter: {
-      card: 'summary_large_image',
-      title,
-      description,
-      images: location.photos?.[0] ? [location.photos[0]] : [],
-    },
+    robots: NOINDEX,
+    ...smartBanner(linkFor(props)),
+    openGraph: { title, description, type: "website" },
+    twitter: { card: "summary_large_image", title, description },
   };
 }
 
-export default async function LocationPage({
-  params,
-}: {
-  params: { locationId: string };
-}) {
-  const result = await getLocation(params.locationId);
+export default async function SharedPlacePage(props: Props) {
+  const place = await getSharedPlace(props.params.locationId);
+  if (!place) notFound();
+  const link = linkFor(props);
+  const { src, campaign } = tracking(props.searchParams);
+  const who = place.sharer ?? "Someone";
 
-  if (!result) {
-    notFound();
-  }
+  return (
+    <LinkShell>
+      {/* Intro */}
+      <div className="flex flex-col gap-2 px-5 pb-5 pt-4">
+        <div className="flex size-11 items-center justify-center rounded-[22px] bg-aura-tint-lilac font-display text-[20px] font-light" aria-hidden="true">
+          {initialOf(place.sharer) || "P"}
+        </div>
+        <h1 className="font-display text-[30px] font-light leading-[1.15]">{who} thinks you’ll love this place.</h1>
+      </div>
 
-  return <LocationView location={result.location} categoryName={result.categoryName || undefined} />;
+      {/* Place card */}
+      <div className="px-5">
+        <div className="w-full overflow-hidden rounded-card-lg border border-aura-border bg-white">
+          {place.photo && (
+            // Resized and converted by Next.js for its 350-wide slot (photos are on our Supabase storage)
+            <div className="relative h-[180px] w-full">
+              <Image src={place.photo} alt={`A photo of ${place.name}`} fill sizes="(max-width: 480px) 100vw, 440px" className="object-cover" priority />
+            </div>
+          )}
+          <div className="flex flex-col gap-[6px] px-[18px] pb-5 pt-[18px]">
+            <p className="font-display text-[26px] font-light">{place.name}</p>
+            {place.meta && <p className="text-[14px] text-content-secondary">{place.meta}</p>}
+            {place.note && (
+              <div className="mt-1 flex flex-col gap-1 rounded-[14px] bg-aura-surface-secondary px-[14px] py-3">
+                <p className="text-[12px] font-semibold text-content-secondary">{place.sharer ? `${place.sharer}’s note` : "Their note"}</p>
+                <p className="whitespace-pre-line font-display text-[16px] font-light italic leading-[1.35]">“{place.note}”</p>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* Get the app, then land back on this place */}
+      <div className="flex flex-col gap-3 px-5 pb-2 pt-6">
+        <GetAppButton label="Save to my Pinit" link={link} />
+        <p className="text-center text-[13px] text-content-secondary">You’ll land right back on {place.name} after you install.</p>
+        <GetPinit link={link} src={src} campaign={campaign} />
+        <div className="pt-2">
+          <OpenInApp schemeUrl={schemeLink(link)} />
+        </div>
+      </div>
+    </LinkShell>
+  );
 }

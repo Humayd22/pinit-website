@@ -2,6 +2,13 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Aura: Fraunces with the same axes as Figma (SOFT 0, WONK 1) */
+@layer utilities {
+  .font-display {
+    font-variation-settings: "SOFT" 0, "WONK" 1;
+  }
+}
+
 @layer base {
   html {
     scroll-behavior: smooth;
@@ -21,5 +28,127 @@
 
   :focus-visible {
     @apply outline-none ring-2 ring-slate ring-offset-2 ring-offset-base;
+  }
+}
+
+/* Friend chips on the homepage map: phone positions below 1024px, desktop above */
+.friend-chip {
+  left: var(--m-left);
+  top: var(--m-top);
+}
+@media (min-width: 1024px) {
+  .friend-chip {
+    left: var(--d-left);
+    top: var(--d-top);
+  }
+}
+
+/* ───────────────────────── Homepage motion (Figma "Motion spec · homepage" 894:15775) ─────────────────────────
+   Hidden start states only apply when <html> has the `js` class (added by a tiny script in the layout), so the
+   page is fully visible if JavaScript never runs. Sections get `in` (components/motion/Reveal.tsx) the first
+   time they are in view; everything then transitions to its resting state. Only transform and opacity move. */
+:root {
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-io: cubic-bezier(0.45, 0, 0.2, 1);
+  --m: 1; /* distance multiplier: phones move half as far */
+}
+@media (max-width: 767px) {
+  :root { --m: 0.5; }
+}
+
+/* Generic reveal: rise --dist (24px) + fade, --dur (700ms), after --d */
+html.js .r {
+  opacity: 0;
+  transform: translateY(calc(var(--dist, 24px) * var(--m)));
+  transition: opacity var(--dur, 700ms) var(--ease-out) var(--d, 0ms), transform var(--dur, 700ms) var(--ease-out) var(--d, 0ms);
+}
+html.js .in .r { opacity: 1; transform: none; }
+
+/* The hero plays the moment the page paints, in pure CSS (it doesn't wait for JavaScript,
+   so the headline is never hidden on a slow connection). Same timings as the reveals. */
+@keyframes reveal-rise { from { opacity: 0; transform: translateY(calc(var(--dist, 24px) * var(--m))); } }
+@keyframes reveal-fade { from { opacity: 0; } }
+html .play-now .r,
+html.js .play-now .r {
+  opacity: 1;
+  transform: none;
+  transition: none;
+  animation: reveal-rise var(--dur, 700ms) var(--ease-out) var(--d, 0ms) both;
+}
+html .play-now .glow-fade,
+html.js .play-now .glow-fade { opacity: 1; transition: none; animation: reveal-fade 1200ms ease both; }
+
+/* Hero glows fade in */
+html.js .glow-fade { opacity: 0; transition: opacity 1200ms ease; }
+html.js .in .glow-fade { opacity: 1; }
+
+/* Group chat: bubbles pop from their tail corner, cards rise */
+html.js .bubble-in {
+  opacity: 0;
+  transform: translateY(calc(8px * var(--m))) scale(0.96);
+  transition: opacity 300ms var(--ease-out), transform 300ms var(--ease-out);
+}
+html.js .card-in {
+  opacity: 0;
+  transform: translateY(calc(16px * var(--m))) scale(0.97);
+  transition: opacity 400ms var(--ease-out), transform 400ms var(--ease-out);
+}
+html.js .bubble-in.show, html.js .card-in.show { opacity: 1; transform: none; }
+.typing-dot { animation: typing-dot 1s infinite; }
+.typing-dot:nth-child(2) { animation-delay: 0.15s; }
+.typing-dot:nth-child(3) { animation-delay: 0.3s; }
+@keyframes typing-dot {
+  0%, 60%, 100% { opacity: 0.4; transform: none; }
+  30% { opacity: 1; transform: translateY(-3px); }
+}
+
+/* Screens arc: rise together (0–50%), then fan out and tilt (50–100%). Phones stay fully opaque. */
+html.js .arc-phone { opacity: 0; }
+html.js .in .arc-phone { animation: arc-fan 1400ms both; animation-delay: var(--d, 0ms); }
+@keyframes arc-fan {
+  0% { opacity: 1; transform: translate(var(--tx), calc(var(--ty) + var(--drop))) rotate(var(--rot)) scale(var(--sc, 1)); animation-timing-function: var(--ease-out); }
+  50% { opacity: 1; transform: translate(var(--tx), var(--ty)) rotate(var(--rot)) scale(var(--sc, 1)); animation-timing-function: var(--ease-io); }
+  100% { opacity: 1; transform: none; }
+}
+
+/* Been there / Want to go: pin icons settle, row tags fade in after their row */
+html.js .pin-settle { transform: scale(0.85); transition: transform 500ms var(--ease-out) var(--d, 0ms); }
+html.js .in .pin-settle { transform: none; }
+html.js .tag-fade { opacity: 0; transition: opacity 400ms ease var(--d, 0ms); }
+html.js .in .tag-fade { opacity: 1; }
+
+/* Friends: the map settles inside its panel, the friend cards appear one by one */
+html.js .map-settle { transform: scale(1.06); transition: transform 1400ms var(--ease-out); }
+html.js .in .map-settle { transform: none; }
+html.js .chip-in {
+  opacity: 0;
+  transform: translateY(calc(12px * var(--m))) scale(0.96);
+  transition: opacity 400ms var(--ease-out) var(--d, 0ms), transform 400ms var(--ease-out) var(--d, 0ms);
+}
+html.js .in .chip-in { opacity: 1; transform: none; }
+
+/* Download: the band fades and scales up, the floating cards drift in from their side to their tilt */
+html.js .band-in { opacity: 0; transform: scale(0.98); transition: opacity 700ms var(--ease-out), transform 900ms var(--ease-out); }
+html.js .in .band-in { opacity: 1; transform: none; }
+.fl { transform: rotate(var(--rot)); }
+html.js .fl {
+  opacity: 0;
+  transform: translate(calc(var(--fx) * var(--m)), calc(24px * var(--m))) rotate(var(--rot));
+  transition: opacity 700ms var(--ease-out) var(--d, 0ms), transform 900ms var(--ease-out) var(--d, 0ms);
+}
+html.js .in .fl { opacity: 1; transform: rotate(var(--rot)); }
+
+/* Reduce motion: no movement, everything simply fades in over 200ms */
+@media (prefers-reduced-motion: reduce) {
+  html.js .r, html.js .glow-fade, html.js .bubble-in, html.js .card-in, html.js .pin-settle, html.js .tag-fade,
+  html.js .map-settle, html.js .chip-in, html.js .band-in {
+    transform: none !important;
+    transition: opacity 200ms linear !important;
+  }
+  html.js .fl { transform: rotate(var(--rot)) !important; transition: opacity 200ms linear !important; }
+  html.js .in .arc-phone { animation: none; opacity: 1; transition: opacity 200ms linear; }
+  .typing-dot { animation: none; }
+  html .play-now .r, html.js .play-now .r, html .play-now .glow-fade, html.js .play-now .glow-fade {
+    animation: reveal-fade 200ms linear both !important;
   }
 }
