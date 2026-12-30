@@ -14,7 +14,7 @@ interface SharedPlaceCardProps {
 export default function SharedPlaceCard({ name, meta, width = 360, className = "", style }: SharedPlaceCardProps) {
   return (
     <div
-      className={`h-[160px] max-w-full overflow-hidden rounded-card-lg bg-white font-body shadow-card ${className}`}
+      className={`h-[160px] max-w-full overflow-hidden rounded-card-lg bg-white text-left font-body shadow-card ${className}`}
       style={{ width, ...style }}
     >
       <div className="flex h-[70px] items-center gap-4 bg-aura-lilac px-5">

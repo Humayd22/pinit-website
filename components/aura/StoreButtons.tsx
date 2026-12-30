@@ -33,11 +33,15 @@ function Badge({ href, icon, iconSize, iconTop, small, big, label, onClick }: {
       href={href}
       onClick={onClick}
       aria-label={label}
-      className="relative block h-[52px] w-[180px] shrink-0 overflow-hidden rounded-[14.56px] bg-aura-brand font-body text-content-inverse transition-[transform,box-shadow] duration-150 hover:-translate-y-0.5 hover:shadow-bubble"
+      // Figma badge is 180 × 52. Smaller sizes (mobile) scale the whole badge with
+      // --badge-s (set it on the StoreButtons className, e.g. [--badge-s:0.95]).
+      className="relative block h-[calc(52px*var(--badge-s,1))] w-[calc(180px*var(--badge-s,1))] shrink-0 overflow-hidden rounded-[calc(14.56px*var(--badge-s,1))] bg-aura-brand font-body text-content-inverse transition-[transform,box-shadow] duration-150 hover:-translate-y-0.5 hover:shadow-bubble"
     >
-      <img src={icon} alt="" width={iconSize} height={iconSize} className="absolute left-4" style={{ top: iconTop }} />
-      <span aria-hidden="true" className="absolute left-[50px] top-[9.36px] whitespace-nowrap text-[10px] leading-[12px]">{small}</span>
-      <span aria-hidden="true" className="absolute left-[50px] top-[19.76px] whitespace-nowrap text-[18px] font-semibold leading-[22px]">{big}</span>
+      <span className="absolute left-0 top-0 block h-[52px] w-[180px] origin-top-left [transform:scale(var(--badge-s,1))]">
+        <img src={icon} alt="" width={iconSize} height={iconSize} className="absolute left-4" style={{ top: iconTop }} />
+        <span aria-hidden="true" className="absolute left-[50px] top-[9.36px] whitespace-nowrap text-[10px] leading-[12px]">{small}</span>
+        <span aria-hidden="true" className="absolute left-[50px] top-[19.76px] whitespace-nowrap text-[18px] font-semibold leading-[22px]">{big}</span>
+      </span>
     </a>
   );
 }
@@ -67,5 +71,5 @@ export default function StoreButtons({ pinitLink, src, campaign, className = "" 
     <Badge key="android" href={android} icon="/aura/icon-google-play.svg" iconSize={22} iconTop={15} small="Get it on" big="Google Play" label="Get it on Google Play" />
   );
 
-  return <div className={`flex flex-wrap gap-3 ${className}`}>{androidFirst ? [google, apple] : [apple, google]}</div>;
+  return <div className={`flex flex-wrap gap-[var(--badge-gap,12px)] ${className}`}>{androidFirst ? [google, apple] : [apple, google]}</div>;
 }

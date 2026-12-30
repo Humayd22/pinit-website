@@ -12,7 +12,7 @@ const links = [
 export default function Footer() {
   return (
     <footer className="w-full px-5 font-body md:px-8 lg:px-10">
-      <div className="mx-auto w-full max-w-content border-t border-aura-border pb-14 pt-14">
+      <div className="mx-auto w-full max-w-content border-t border-aura-border pb-8 pt-9 lg:pb-[79px] lg:pt-14">
         <div className="flex flex-col gap-6 md:flex-row md:items-start md:justify-between">
           <div>
             <Link href="/" aria-label="Pinit home">

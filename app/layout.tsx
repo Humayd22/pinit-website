@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
-import ScrollIndicator from "@/components/ScrollIndicator";
 import { fraunces, urbanist } from "./fonts";
 import { smartBanner } from "@/lib/smartBanner";
 
@@ -38,7 +37,6 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${plusJakartaSans.variable} ${fraunces.variable} ${urbanist.variable}`} style={{ colorScheme: "light" }}>
       <body>
-        <ScrollIndicator />
         {children}
       </body>
     </html>

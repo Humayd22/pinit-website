@@ -30,3 +30,15 @@
     @apply outline-none ring-2 ring-slate ring-offset-2 ring-offset-base;
   }
 }
+
+/* Friend chips on the homepage map: phone positions below 1024px, desktop above */
+.friend-chip {
+  left: var(--m-left);
+  top: var(--m-top);
+}
+@media (min-width: 1024px) {
+  .friend-chip {
+    left: var(--d-left);
+    top: var(--d-top);
+  }
+}

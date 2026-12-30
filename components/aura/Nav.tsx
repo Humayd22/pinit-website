@@ -12,7 +12,7 @@ export default function Nav() {
 
   return (
     <nav aria-label="Main" className="w-full px-5 md:px-8 lg:px-10">
-      <div className="mx-auto flex h-[92px] w-full max-w-content items-center justify-between font-body">
+      <div className="mx-auto flex h-[74px] w-full lg:h-[92px] max-w-content items-center justify-between font-body">
         <Link href="/" aria-label="Pinit home">
           <Wordmark />
         </Link>
