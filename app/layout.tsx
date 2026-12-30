@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import ScrollIndicator from "@/components/ScrollIndicator";
+import { fraunces, urbanist } from "./fonts";
 
 const plusJakartaSans = Plus_Jakarta_Sans({
   subsets: ["latin"],
@@ -32,7 +33,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={plusJakartaSans.variable} style={{ colorScheme: "light" }}>
+    <html lang="en" className={`${plusJakartaSans.variable} ${fraunces.variable} ${urbanist.variable}`} style={{ colorScheme: "light" }}>
       <body>
         <ScrollIndicator />
         {children}

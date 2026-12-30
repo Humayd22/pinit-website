@@ -2,6 +2,13 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Aura: Fraunces with the same axes as Figma (SOFT 0, WONK 1) */
+@layer utilities {
+  .font-display {
+    font-variation-settings: "SOFT" 0, "WONK" 1;
+  }
+}
+
 @layer base {
   html {
     scroll-behavior: smooth;
