@@ -4,11 +4,12 @@ import { useEffect, useState } from "react";
 import SharedPlaceCard from "@/components/aura/SharedPlaceCard";
 
 // The hero's group chat plays like a real conversation (Motion spec, 01 · Hero):
-// first bubble at 700 ms, second at 1400, the friend "types" from 1900 to 2500,
-// then the reply, then the two shared places at 3000 and 3200. Then it stays still.
+// first bubble at 800 ms, second at 1800, the friend "types" from 2600 to 4200,
+// then the reply, then the two shared places at 5000 and 5800. Then it stays still.
+// (Slowed down from the spec's timings on 30 Dec: the original felt rushed.)
 // Every message is in the HTML from the start; only its visibility is animated.
 
-const TIMES = { b1: 700, b2: 1400, typing: 1900, b3: 2500, c1: 3000, c2: 3200 } as const;
+const TIMES = { b1: 800, b2: 1800, typing: 2600, b3: 4200, c1: 5000, c2: 5800 } as const;
 type Step = keyof typeof TIMES;
 
 function Bubble({ children, accent = false, show, className = "" }: { children: React.ReactNode; accent?: boolean; show: boolean; className?: string }) {
@@ -75,7 +76,7 @@ export default function GroupChat() {
       {/* Typing indicator: only ever shown by JavaScript, never announced */}
       <span
         aria-hidden="true"
-        className={`absolute right-0 top-[148.28px] inline-flex origin-bottom-right gap-[5px] rounded-[19.36px] bg-content-accent px-5 py-[16px] shadow-[0_5.28px_15.84px_rgba(14,26,43,0.08)] transition-[opacity,transform] duration-300 ease-[cubic-bezier(.16,1,.3,1)] lg:top-[206px] lg:rounded-[22px] lg:py-[18px] ${
+        className={`absolute right-0 top-[148.28px] inline-flex origin-bottom-right gap-[5px] rounded-[19.36px] bg-content-accent px-5 py-[16px] shadow-[0_5.28px_15.84px_rgba(14,26,43,0.08)] transition-[opacity,transform] duration-[450ms] ease-[cubic-bezier(.16,1,.3,1)] lg:top-[206px] lg:rounded-[22px] lg:py-[18px] ${
           typing ? "opacity-100" : "pointer-events-none translate-y-1 scale-[0.96] opacity-0"
         }`}
       >
