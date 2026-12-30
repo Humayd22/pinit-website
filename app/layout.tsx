@@ -16,6 +16,8 @@ export const viewport = {
 };
 
 export const metadata: Metadata = {
+  // Makes sharing-preview image URLs absolute (link pages, Phase 4)
+  metadataBase: new URL("https://pinit.website"),
   // iOS Safari: "Open in Pinit / Get" banner on every page
   ...smartBanner(),
   title: "Pinit — Never lose a great spot again",

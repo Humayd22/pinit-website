@@ -20,7 +20,7 @@ export async function qrSvg(value: string): Promise<string> {
  * "Scan to get Pinit" (Figma "Desktop QR"). Desktop only (≥ 1024 px):
  * you can't scan your own phone's screen.
  */
-export default async function QrCard({ value = GET_APP_QR_URL, className = "" }: { value?: string; className?: string }) {
+export default async function QrCard({ value = GET_APP_QR_URL, label = "Scan to get Pinit", className = "" }: { value?: string; label?: string; className?: string }) {
   const svg = await qrSvg(value);
   return (
     <div
@@ -29,10 +29,10 @@ export default async function QrCard({ value = GET_APP_QR_URL, className = "" }:
       <div
         className="h-[72px] w-[72px] [&>svg]:h-full [&>svg]:w-full"
         role="img"
-        aria-label="QR code to get Pinit"
+        aria-label={`QR code: ${label}`}
         dangerouslySetInnerHTML={{ __html: svg }}
       />
-      <p className="text-[15px] font-semibold text-content-primary">Scan to get Pinit</p>
+      <p className="text-[15px] font-semibold text-content-primary">{label}</p>
     </div>
   );
 }
