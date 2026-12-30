@@ -47,7 +47,7 @@ export const getSharedPlace = cache(async (id: string): Promise<SharedPlace | nu
   const details = row.share_details === true; // belt and braces: the function already blanks these
   const kind = prettyType(row.place_type) ?? row.category_name ?? undefined;
   const area = row.city ?? row.country ?? undefined;
-  const photo = details ? row.photos?.find((p) => typeof p === "string" && p.startsWith("https://")) ?? null : null;
+  const photo = details ? row.photos?.find((p) => typeof p === "string" && p.startsWith("https://gzcsjvevdngjiuxzgsek.supabase.co/")) ?? null : null;
   return {
     name,
     meta: [kind, area].filter(Boolean).join(" · "),

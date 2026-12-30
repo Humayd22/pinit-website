@@ -20,14 +20,20 @@ export const metadata: Metadata = {
   metadataBase: new URL("https://pinit.website"),
   // iOS Safari: "Open in Pinit / Get" banner on every page
   ...smartBanner(),
-  title: "Pinit — Never lose a great spot again",
+  title: "Pinit · Save & share places",
   description:
-    "Pinit is the home for every place you love — saved, organised by category, and ready the moment someone asks for a recommendation. Free on iOS and Android.",
+    "Pin the places you love and the ones you’re dying to try, and see where your friends have been. Free on iPhone and Android.",
   openGraph: {
-    title: "Pinit — Never lose a great spot again",
-    description:
-      "Save the places you love, organised by category. Free on iOS and Android.",
+    title: "Pinit · Save & share places",
+    description: "Be the friend with the good spots. Free on iPhone and Android.",
     type: "website",
+    siteName: "Pinit",
+    url: "/",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Pinit · Save & share places",
+    description: "Be the friend with the good spots. Free on iPhone and Android.",
   },
 };
 

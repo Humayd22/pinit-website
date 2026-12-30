@@ -1,5 +1,5 @@
-/* eslint-disable @next/next/no-img-element */
 import type { Metadata } from "next";
+import Image from "next/image";
 import { notFound } from "next/navigation";
 import LinkShell from "@/components/links/LinkShell";
 import { GetAppButton, OpenInApp } from "@/components/links/LinkActions";
@@ -53,7 +53,12 @@ export default async function SharedPlacePage(props: Props) {
       {/* Place card */}
       <div className="px-5">
         <div className="w-full overflow-hidden rounded-card-lg border border-aura-border bg-white">
-          {place.photo && <img src={place.photo} alt={`A photo of ${place.name}`} className="h-[180px] w-full object-cover" />}
+          {place.photo && (
+            // Resized and converted by Next.js for its 350-wide slot (photos are on our Supabase storage)
+            <div className="relative h-[180px] w-full">
+              <Image src={place.photo} alt={`A photo of ${place.name}`} fill sizes="(max-width: 480px) 100vw, 440px" className="object-cover" priority />
+            </div>
+          )}
           <div className="flex flex-col gap-[6px] px-[18px] pb-5 pt-[18px]">
             <p className="font-display text-[26px] font-light">{place.name}</p>
             {place.meta && <p className="text-[14px] text-content-secondary">{place.meta}</p>}

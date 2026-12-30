@@ -17,13 +17,13 @@ export default function Nav() {
           <Wordmark />
         </Link>
         <div className="flex items-center">
-          <a href="#features" className="hidden text-[15px] font-medium text-content-primary lg:inline">
+          <a href="/#features" className="hidden text-[15px] font-medium text-content-primary lg:inline">
             Features
           </a>
-          <a href="#friends" className="ml-[50px] hidden text-[15px] font-medium text-content-primary lg:inline">
+          <a href="/#friends" className="ml-[50px] hidden text-[15px] font-medium text-content-primary lg:inline">
             Friends
           </a>
-          <a href="#download" className={`${pill} ml-[83px] hidden lg:inline-flex`}>
+          <a href="/#download" className={`${pill} ml-[83px] hidden lg:inline-flex`}>
             Get the app
           </a>
           <a href="/get?src=nav" className={`${pill} lg:hidden`}>

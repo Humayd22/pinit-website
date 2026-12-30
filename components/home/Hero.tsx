@@ -2,18 +2,17 @@
 import Nav from "@/components/aura/Nav";
 import StoreButtons from "@/components/aura/StoreButtons";
 import QrCard from "@/components/aura/QrCard";
-import Reveal from "@/components/motion/Reveal";
 import GroupChat from "./GroupChat";
 
 // Figma 01 · Hero — desktop 893:10967 (1440 × 900), mobile 896:16012 (390 wide).
-// Motion: plays on page load (nav, headline lines at 0/80/160 ms, body 240, buttons 320,
+// Motion: plays as soon as the page paints, in CSS (.play-now in globals.css) (nav, headline lines at 0/80/160 ms, body 240, buttons 320,
 // QR 400, glows over 1.2 s; the chat runs on its own clock in GroupChat).
 
 const d = (ms: number) => ({ "--d": `${ms}ms` }) as React.CSSProperties;
 
 export default function Hero() {
   return (
-    <Reveal playOnLoad className="relative overflow-hidden bg-white">
+    <section className="play-now relative overflow-hidden bg-white">
       {/* Background glows, placed against the 1200 content column like Figma */}
       <div aria-hidden="true" className="glow-fade pointer-events-none absolute inset-0">
         <div className="relative mx-auto h-full w-full max-w-content">
@@ -59,6 +58,6 @@ export default function Hero() {
           </div>
         </div>
       </div>
-    </Reveal>
+    </section>
   );
 }

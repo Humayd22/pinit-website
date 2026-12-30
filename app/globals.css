@@ -64,6 +64,20 @@ html.js .r {
 }
 html.js .in .r { opacity: 1; transform: none; }
 
+/* The hero plays the moment the page paints, in pure CSS (it doesn't wait for JavaScript,
+   so the headline is never hidden on a slow connection). Same timings as the reveals. */
+@keyframes reveal-rise { from { opacity: 0; transform: translateY(calc(var(--dist, 24px) * var(--m))); } }
+@keyframes reveal-fade { from { opacity: 0; } }
+html .play-now .r,
+html.js .play-now .r {
+  opacity: 1;
+  transform: none;
+  transition: none;
+  animation: reveal-rise var(--dur, 700ms) var(--ease-out) var(--d, 0ms) both;
+}
+html .play-now .glow-fade,
+html.js .play-now .glow-fade { opacity: 1; transition: none; animation: reveal-fade 1200ms ease both; }
+
 /* Hero glows fade in */
 html.js .glow-fade { opacity: 0; transition: opacity 1200ms ease; }
 html.js .in .glow-fade { opacity: 1; }
@@ -134,4 +148,7 @@ html.js .in .fl { opacity: 1; transform: rotate(var(--rot)); }
   html.js .fl { transform: rotate(var(--rot)) !important; transition: opacity 200ms linear !important; }
   html.js .in .arc-phone { animation: none; opacity: 1; transition: opacity 200ms linear; }
   .typing-dot { animation: none; }
+  html .play-now .r, html.js .play-now .r, html .play-now .glow-fade, html.js .play-now .glow-fade {
+    animation: reveal-fade 200ms linear both !important;
+  }
 }

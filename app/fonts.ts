@@ -12,9 +12,11 @@ export const fraunces = Fraunces({
 });
 
 // Urbanist: everything else. 400 body, 500 nav links, 600 labels (as in Figma).
+// Loaded as the variable font (all weights in one file). Don't list fixed weights:
+// for those, Google sometimes returns file links without an extension, which makes
+// next/font fail the build at random.
 export const urbanist = Urbanist({
   subsets: ["latin"],
-  weight: ["400", "500", "600"],
   variable: "--font-urbanist",
   display: "swap",
 });
