@@ -7,6 +7,16 @@ const nextConfig = {
       ...["/terms-and-conditions", "/terms-of-service", "/terms.html", "/tos"].map((source) => ({ source, destination: "/terms", permanent: true })),
     ];
   },
+  // The Apple link file has no file extension, so it needs its type set to JSON by hand.
+  // (Only the type label changes; the file itself is untouched.)
+  async headers() {
+    return [
+      {
+        source: "/.well-known/apple-app-site-association",
+        headers: [{ key: "Content-Type", value: "application/json" }],
+      },
+    ];
+  },
   images: {
     remotePatterns: [
       {
