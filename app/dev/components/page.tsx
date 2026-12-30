@@ -43,7 +43,7 @@ export default function ComponentsPage() {
             </div>
           ))}
         </div>
-        <StoreButtons />
+        <StoreButtons src="dev" />
         <QrCard />
         <div className="flex flex-wrap gap-6">
           <SharedPlaceCard name="Berenjak" meta="Persian · Jumeirah, Dubai · Want to go" />

@@ -1,12 +1,24 @@
+"use client";
 /* eslint-disable @next/next/no-img-element */
 
+import { useEffect, useState } from "react";
+import { getStoreLinks, platformFromUserAgent } from "@/lib/storeLinks";
+import { copyLinkForApp } from "@/lib/appHandoff";
+
 // App Store and Google Play badges (Figma "Badge / App Store", "Badge / Google Play").
-// Phase 0: the look only. Phase 1 wires the links (store referrer, clipboard handoff).
+//  - With `pinitLink` (a shared place, invite…): App Store taps copy the link first so
+//    the app can open it after install; Google Play carries it in the install referrer.
+//  - Without it (homepage): plain store links, tagged with utm_source=website and `src`.
+//  - On a phone, the visitor's own store comes first. Desktop shows both in order.
 
-export const APP_STORE_URL = "https://apps.apple.com/app/id6772275587";
-export const PLAY_STORE_URL = "https://play.google.com/store/apps/details?id=com.pinit.mobile";
+interface StoreButtonsProps {
+  pinitLink?: string;
+  src?: string;
+  campaign?: string;
+  className?: string;
+}
 
-function Badge({ href, icon, iconSize, iconTop, small, big, label }: {
+function Badge({ href, icon, iconSize, iconTop, small, big, label, onClick }: {
   href: string;
   icon: string;
   iconSize: number;
@@ -14,25 +26,46 @@ function Badge({ href, icon, iconSize, iconTop, small, big, label }: {
   small: string;
   big: string;
   label: string;
+  onClick?: (e: React.MouseEvent<HTMLAnchorElement>) => void;
 }) {
   return (
     <a
       href={href}
+      onClick={onClick}
       aria-label={label}
       className="relative block h-[52px] w-[180px] shrink-0 overflow-hidden rounded-[14.56px] bg-aura-brand font-body text-content-inverse transition-[transform,box-shadow] duration-150 hover:-translate-y-0.5 hover:shadow-bubble"
     >
       <img src={icon} alt="" width={iconSize} height={iconSize} className="absolute left-4" style={{ top: iconTop }} />
-      <span className="absolute left-[50px] top-[9.36px] text-[10px] leading-[12px]">{small}</span>
-      <span className="absolute left-[50px] top-[19.76px] text-[18px] font-semibold leading-[22px]">{big}</span>
+      <span aria-hidden="true" className="absolute left-[50px] top-[9.36px] whitespace-nowrap text-[10px] leading-[12px]">{small}</span>
+      <span aria-hidden="true" className="absolute left-[50px] top-[19.76px] whitespace-nowrap text-[18px] font-semibold leading-[22px]">{big}</span>
     </a>
   );
 }
 
-export default function StoreButtons({ className = "" }: { className?: string }) {
-  return (
-    <div className={`flex flex-wrap gap-3 ${className}`}>
-      <Badge href={APP_STORE_URL} icon="/aura/icon-apple.svg" iconSize={24} iconTop={13} small="Download on the" big="App Store" label="Download on the App Store" />
-      <Badge href={PLAY_STORE_URL} icon="/aura/icon-google-play.svg" iconSize={22} iconTop={15} small="Get it on" big="Google Play" label="Get it on Google Play" />
-    </div>
+export default function StoreButtons({ pinitLink, src, campaign, className = "" }: StoreButtonsProps) {
+  const { ios, android } = getStoreLinks({ pinitLink, src, campaign });
+  const [androidFirst, setAndroidFirst] = useState(false);
+
+  useEffect(() => {
+    setAndroidFirst(platformFromUserAgent(navigator.userAgent) === "android");
+  }, []);
+
+  // Copy inside the tap (browsers only allow clipboard writes then), then go.
+  // If copying fails, still go to the store, with no error.
+  const onAppStore = pinitLink
+    ? async (e: React.MouseEvent<HTMLAnchorElement>) => {
+        e.preventDefault();
+        await copyLinkForApp(pinitLink);
+        window.location.href = ios;
+      }
+    : undefined;
+
+  const apple = (
+    <Badge key="ios" href={ios} onClick={onAppStore} icon="/aura/icon-apple.svg" iconSize={24} iconTop={13} small="Download on the" big="App Store" label="Download on the App Store" />
   );
+  const google = (
+    <Badge key="android" href={android} icon="/aura/icon-google-play.svg" iconSize={22} iconTop={15} small="Get it on" big="Google Play" label="Get it on Google Play" />
+  );
+
+  return <div className={`flex flex-wrap gap-3 ${className}`}>{androidFirst ? [google, apple] : [apple, google]}</div>;
 }
